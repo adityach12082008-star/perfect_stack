@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { chop } = require("./chop");
 
 const createBox = (x, y, width, color) => {
   return { x, y, width, height: 25, color, isMoving: true, direction: 1 };
@@ -16,7 +17,7 @@ const setup = () => {
   const baseBox = createBox(INITIAL_POS, 600 - 25, INITIAL_WIDTH, r.BLUE);
   const movingBox = createBox(INITIAL_POS, 600 - 50, INITIAL_WIDTH, r.RED);
 
-  const boxes = [baseBox, movingBox];
+  const boxes = [baseBox];
 
   return { boxes, movingBox };
 };
@@ -38,12 +39,15 @@ const moveBox = (box) => {
 };
 
 const update = (world) => {
-  const { movingBox } = world;
+  const { movingBox, boxes } = world;
 
   moveBox(movingBox);
 
   if (r.IsKeyPressed(r.KEY_SPACE)) {
     movingBox.isMoving = false;
+    const choppedBox = chop(movingBox, boxes.at(-1));
+    boxes.push(choppedBox);
+    world.movingBox = { ...choppedBox, y: choppedBox.y - 25, isMoving: true };
   }
 };
 
@@ -57,10 +61,11 @@ const drawBoxes = (boxes) => {
 };
 
 const draw = (world) => {
-  const { boxes } = world;
+  const { boxes, movingBox } = world;
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
+  drawBox(movingBox);
   drawBoxes(boxes);
 
   r.EndDrawing();
