@@ -2,7 +2,7 @@ const r = require("raylib");
 const { chop } = require("./chop");
 
 const createBox = (x, y, width, color) => {
-  return { x, y, width, height: 25, color, isMoving: true, velocity: 3 };
+  return { x, y, width, height: 25, color, isMoving: true, velocity: 5 * 60 };
 };
 
 const setup = () => {
@@ -22,22 +22,22 @@ const setup = () => {
   return { boxes, movingBox };
 };
 
-const isOutOfBounds = (box, minRange, maxRange) => {
-  const { x, width } = box;
-
+const isOutOfBounds = ({ x, width }, minRange, maxRange) => {
   return x < minRange || x + width > maxRange;
 };
 
-const moveBox = (box) => {
+const moveBox = (box, deltaTime) => {
   const maxRange = r.GetScreenWidth();
   const minRange = 0;
 
   if (!box.isMoving) {
+    // updatePosition
+    // updateVelocity
     return;
   }
-
-  box.x += box.velocity;
-
+  // update position
+  box.x += box.velocity * deltaTime;
+  // update velocity
   if (isOutOfBounds(box, minRange, maxRange)) {
     box.velocity = -box.velocity;
   }
@@ -45,9 +45,9 @@ const moveBox = (box) => {
 
 const updateStack = (stack, movingBox) => {
   movingBox.isMoving = false;
-  const choppedBox = chop(movingBox, stack.at(-1));
+  const choppedBox = chop(movingBox, stack[0]);
 
-  return [...stack, choppedBox];
+  return [choppedBox, ...stack];
 };
 
 const updateMovingBox = (previousBox) => {
@@ -58,13 +58,14 @@ const updateMovingBox = (previousBox) => {
 };
 
 const update = (world) => {
+  const deltaTime = r.GetFrameTime();
   const { movingBox, boxes } = world;
 
-  moveBox(movingBox);
+  moveBox(movingBox, deltaTime);
 
   if (r.IsKeyPressed(r.KEY_SPACE)) {
     world.boxes = updateStack(boxes, movingBox);
-    world.movingBox = updateMovingBox(world.boxes.at(-1));
+    world.movingBox = updateMovingBox(world.boxes[0]);
   }
 };
 
