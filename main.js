@@ -25,22 +25,10 @@ const moveBox = (box) => {
   const speed = 2;
   const maxWidth = r.GetScreenWidth();
 
-  if (!box.isMoving) {
-    return;
-  }
+  box.x += speed * box.direction;
 
-  if (box.x > 0 && box.x + box.width <= maxWidth) {
-    box.x += speed * box.direction;
-  }
-
-  if (box.x + box.width >= maxWidth) {
-    box.direction -= 1;
-    box.x += speed * box.direction;
-  }
-
-  if (box.x <= 0) {
-    box.direction -= -1;
-    box.x += speed * box.direction;
+  if (box.x + box.width >= maxWidth || box.x <= 0) {
+    box.direction *= -1;
   }
 };
 
@@ -48,6 +36,9 @@ const update = (world) => {
   const { movingBox } = world;
 
   moveBox(movingBox);
+  if (r.IsKeyPressed(r.KEY_SPACE)) {
+    console.log("1");
+  }
 };
 
 const drawBox = (box) => {
