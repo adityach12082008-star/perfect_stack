@@ -2,7 +2,7 @@ const r = require("raylib");
 const { chop } = require("./chop");
 
 const createBox = (x, y, width, color) => {
-  return { x, y, width, height: 25, color, isMoving: true, direction: 1 };
+  return { x, y, width, height: 25, color, isMoving: true, velocity: 3 };
 };
 
 const setup = () => {
@@ -22,20 +22,39 @@ const setup = () => {
   return { boxes, movingBox };
 };
 
-const moveBox = (box) => {
-  const { isMoving } = box;
-  const speed = 3;
-  const maxWidth = r.GetScreenWidth();
+const isOutOfBounds = (box, minRange, maxRange) => {
+  const { x, width } = box;
 
-  if (!isMoving) {
+  return x < minRange || x + width > maxRange;
+};
+
+const moveBox = (box) => {
+  const maxRange = r.GetScreenWidth();
+  const minRange = 0;
+
+  if (!box.isMoving) {
     return;
   }
 
-  box.x += speed * box.direction;
+  box.x += box.velocity;
 
-  if (box.x + box.width >= maxWidth || box.x <= 0) {
-    box.direction *= -1;
+  if (isOutOfBounds(box, minRange, maxRange)) {
+    box.velocity = -box.velocity;
   }
+};
+
+const updateStack = (stack, movingBox) => {
+  movingBox.isMoving = false;
+  const choppedBox = chop(movingBox, stack.at(-1));
+
+  return [...stack, choppedBox];
+};
+
+const updateMovingBox = (previousBox) => {
+  const y = previousBox.y - 25;
+  const isMoving = true;
+
+  return { ...previousBox, y, isMoving };
 };
 
 const update = (world) => {
@@ -44,10 +63,8 @@ const update = (world) => {
   moveBox(movingBox);
 
   if (r.IsKeyPressed(r.KEY_SPACE)) {
-    movingBox.isMoving = false;
-    const choppedBox = chop(movingBox, boxes.at(-1));
-    boxes.push(choppedBox);
-    world.movingBox = { ...choppedBox, y: choppedBox.y - 25, isMoving: true };
+    world.boxes = updateStack(boxes, movingBox);
+    world.movingBox = updateMovingBox(world.boxes.at(-1));
   }
 };
 
@@ -62,6 +79,7 @@ const drawBoxes = (boxes) => {
 
 const draw = (world) => {
   const { boxes, movingBox } = world;
+
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
